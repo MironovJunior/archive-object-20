@@ -298,6 +298,49 @@
       width: 100%;
     }
 
+    .expert-auth-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #0b0d10;
+      border: 1px solid #343842;
+      border-radius: 5px;
+    }
+
+    .expert-auth-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .expert-code-input {
+      flex: 1;
+      background: #07080a;
+      border: 1px solid #353942;
+      color: #fff;
+      padding: 9px 10px;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-align: center;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .expert-code-input:focus {
+      border-color: var(--red);
+    }
+
+    .btn-small {
+      background: #1c2028;
+      border: 1px solid #434957;
+      color: #f3efe6;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
     .status-log {
       margin-top: 12px;
       font-size: 12px;
@@ -418,7 +461,7 @@
 
     <div id="questView">
       <div class="card" id="stageCard">
-        <div class="stage-tag mono" id="stageTag">ЭТАП 01 // ЛОКАЦИЯ</div>
+        <div class="stage-tag mono" id="stageTag">ЭТАП 01 // ПРОТОКОЛ</div>
         <div class="stage-title" id="stageTitle">Загрузка материалов дела...</div>
         <div class="stage-desc" id="stageDesc"></div>
         <div class="dossier-note mono" id="stageNote"></div>
@@ -432,7 +475,25 @@
             autocomplete="off"
           />
           <button class="btn-primary" onclick="verifyCode()">Сверить по базе СК</button>
-          <button class="btn-secondary" onclick="toggleHint()">🎧 Запросить звонок криминалиста</button>
+          <button class="btn-secondary" id="expertBtn" onclick="handleExpertButton()">🎧 Запросить звонок криминалиста</button>
+        </div>
+
+        <div id="expertAuthBox" class="expert-auth-box">
+          <div class="mono" style="font-size: 11px; color: var(--muted);">
+            КАНАЛ ЭКСПЕРТА ЗАЩИЩЁН. ВВЕДИТЕ ПАРОЛЬ ДОСТУПА:
+          </div>
+          <div class="expert-auth-row">
+            <input
+              type="password"
+              inputmode="numeric"
+              id="expertCodeInput"
+              class="expert-code-input mono"
+              placeholder="••••"
+              autocomplete="off"
+            />
+            <button class="btn-small mono" onclick="unlockExpertCall()">СВЯЗЬ</button>
+          </div>
+          <div id="expertAuthLog" class="status-log mono" style="margin-top: 8px; text-align: left;"></div>
         </div>
 
         <div id="hintBox" class="hint-box"></div>
@@ -455,6 +516,8 @@
   </div>
 
   <script>
+    const EXPERT_ACCESS_CODE = "1503";
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -470,62 +533,62 @@
     const STAGES = [
       {
         id: 1,
-        tag: "УЛИКА №01 // ГАРДЕРОБ",
-        title: "Оперативная экипировка",
-        desc: "25 декабря неизвестный под кодовым именем «Хранитель» оставил первую зацепку там, где висит одежда для выездов и рабочих смен.",
-        note: "ЗАДАЧА: Обыщи гардероб и проверь карманы верхней одежды. Найди первую метку с кодом.",
+        tag: "УЛИКА №01 // ШИФР-АЛЬФА",
+        title: "Смена без свидетелей",
+        desc: "Ночь 25.12 началась не со стука в дверь, а с тихого шороха ткани. Кто-то оставил первую метку в спецодежде для рабочих смен — там, где хранят следы чужих выходов.",
+        note: "ЗАДАЧА: Вычисли по описанию, где хранят рабочую смену, отыщи первую улику и введи шифр.",
         code: "2512",
-        hint: "Криминалист: «Загляни внутрь рабочей куртки в гардеробе — шифр спрятан именно там».",
+        hint: "Криминалист: «Ищи среди верхней одежды для рабочих смен — проверь внутри рабочей куртки».",
         prize: "Протокол №1: Расследование запущено — первая зацепка найдена"
       },
       {
         id: 2,
-        tag: "УЛИКА №02 // КУХНЯ",
-        title: "Холодный резерв",
-        desc: "Подозреваемый припрятал запас провизии для ночного дежурства рядом с источником холода.",
-        note: "ЗАДАЧА: Проведи осмотр на кухне — проверь пространство рядом и за крупной техникой.",
+        tag: "УЛИКА №02 // ШИФР-БЕТА",
+        title: "Запах железа и ночного голода",
+        desc: "В хоррорах зло всегда прячется там, где пахнет ночным дежурством, остывшей едой и тихим гулом в темноте. Пространство там давит, будто за спиной кто-то замер в ожидании.",
+        note: "ЗАДАЧА: Догадайся по атмосфере, о каком помещении речь, и проверь самые скрытые его участки.",
         code: "ХОЛОД",
-        hint: "Криминалист: «Загляни за холодильник — там ждёт запас вкусняшек и следующий код».",
+        hint: "Криминалист: «Речь о зоне ночных припасов — загляни за холодильник».",
         prize: "Вещдок №2: Вкусняшки для оперативника"
       },
       {
         id: 3,
-        tag: "УЛИКА №03 // ЗАЛ",
-        title: "Личность объекта",
-        desc: "В главной комнате спрятан главный вещдок дела — портрет человека, ради которого запущен этот архив.",
-        note: "ЗАДАЧА: Осмотри мягкую зону в зале — подушки, стыки и скрытые ниши.",
+        tag: "УЛИКА №03 // ШИФР-ГАММА",
+        title: "Тень смотрит в ответ",
+        desc: "В самом просторном помещении свет от экрана и уличных фонарей режет тени на куски. Кажется, будто там кто-то уже сидел и ждал, пока ты подойдёшь ближе — а вместе с тенью спрятан чей-то взгляд.",
+        note: "ЗАДАЧА: Вычисли комнату по описанию и обыщи то, в чём обычно проваливаешься, когда падаешь без сил.",
         code: "20",
-        hint: "Криминалист: «Проверь диван в зале — между подушками или за ними спрятан подсвеченный артефакт».",
+        hint: "Криминалист: «Это главная комната отдыха — проверь внутри дивана».",
         prize: "Вещдок №3: Рамка с подсветкой и купюрой с твоим портретом"
       },
       {
         id: 4,
-        tag: "УЛИКА №04 // ВАННАЯ",
-        title: "Снятие напряжения",
-        desc: "После напряжённого поиска улик оперативнику требуется полная перезагрузка и отдых.",
-        note: "ЗАДАЧА: Осмотри ванную комнату — особенно нижний ярус и пространство под сантехникой.",
+        tag: "УЛИКА №04 // ШИФР-ДЕЛЬТА",
+        title: "Кровь на кафеле или просто вода?",
+        desc: "Закрытая дверь, влажный воздух и отражение, которому нельзя доверять до конца. В этом помещении каждый шорох кажется чужим, но спасение притаилось внизу, в сырой тени.",
+        note: "ЗАДАЧА: Определи помещение по следам влаги и проверь пространство внизу, куда не падает прямой свет.",
         code: "ПАР",
-        hint: "Криминалист: «Загляни в ванную под раковину — там ждёт билет на полное расслабление».",
+        hint: "Криминалист: «В помещении с водой и зеркалом опустись ниже — проверь под раковиной».",
         prize: "Вещдок №4: Сертификат на массаж"
       },
       {
         id: 5,
-        tag: "УЛИКА №05 // БАЛКОН",
-        title: "На границе ночи",
-        desc: "На самом краю квартиры, ближе к ночному городу, оставлена вещь для твоих будущих выходов в свет.",
-        note: "ЗАДАЧА: Выйди на балкон и тщательно осмотри его укромные углы.",
+        tag: "УЛИКА №05 // ШИФР-ОМЕГА",
+        title: "Шаг в пустоту за стеклом",
+        desc: "По ту сторону стекла — холодный воздух, пустота и ночной город, который наблюдает за каждым движением. Выйти туда — значит оказаться на краю, где никто не услышит крик.",
+        note: "ЗАДАЧА: Вычисли пограничное пространство за стеклом и обыщи его от края до края.",
         code: "ТЕМНОТА",
-        hint: "Криминалист: «Обыщи балкон — там спрятан аксессуар, который дополнит любой образ».",
+        hint: "Криминалист: «Выйди за пределы тёплых стен за стекло — проверь на балконе».",
         prize: "Вещдок №5: Новая сумочка"
       },
       {
         id: 6,
-        tag: "УЛИКА №06 // ТУАЛЕТ (ФИНАЛ)",
-        title: "Слепая зона",
-        desc: "В лучших традициях «Фишера» финальная развязка спрятана там, куда обычно заглядывают только для проверки показаний.",
-        note: "ЗАДАЧА: Проверь санузел и техническую нишу. Найди финальную записку и закрой дело.",
+        tag: "УЛИКА №06 // ФИНАЛЬНЫЙ ШИФР",
+        title: "Тишина в замкнутом контуре",
+        desc: "В самых жёстких детективах развязка ждёт в самом тесном и неловком месте — там, где некуда отступить, а цифры на приборах отсчитывают время до финала.",
+        note: "ЗАДАЧА: Догадайся, где ведут учёт показателей в тесной изоляции, найди последнюю записку и закрой дело.",
         code: "ФИНАЛ20",
-        hint: "Криминалист: «Открой или проверь место в туалете, где находятся счётчики — там финальная записка».",
+        hint: "Криминалист: «В самом тесном санузле проверь место, где стоят счётчики — там финальная записка».",
         prize: "Финальный артефакт: Признание в любви и приглашение в ресторан MANA"
       }
     ];
@@ -536,6 +599,7 @@
       finished: false
     };
 
+    let expertUnlockedForStage = false;
     let soundEnabled = false;
     let audioCtx = null;
 
@@ -613,8 +677,11 @@
       document.getElementById("progressText").textContent = `${unlockedCount} / ${STAGES.length}`;
       document.getElementById("progressFill").style.width = `${(unlockedCount / STAGES.length) * 100}%`;
 
-      const hintBox = document.getElementById("hintBox");
-      hintBox.style.display = "none";
+      expertUnlockedForStage = false;
+      document.getElementById("hintBox").style.display = "none";
+      document.getElementById("expertAuthBox").style.display = "none";
+      document.getElementById("expertAuthLog").textContent = "";
+      document.getElementById("expertCodeInput").value = "";
       document.getElementById("statusLog").textContent = "";
 
       if (state.finished) {
@@ -632,7 +699,8 @@
         document.getElementById("stageTitle").textContent = current.title;
         document.getElementById("stageDesc").textContent = current.desc;
         document.getElementById("stageNote").textContent = current.note;
-        document.getElementById("codeInput").value = "";
+        const codeInput = document.getElementById("codeInput");
+        if (codeInput) codeInput.value = "";
       }
 
       const list = document.getElementById("evidenceList");
@@ -694,15 +762,41 @@
       }, 1500);
     }
 
-    function toggleHint() {
+    function handleExpertButton() {
+      if (state.finished) return;
       const current = STAGES.find((s) => s.id === state.currentStage);
-      const box = document.getElementById("hintBox");
-      if (box.style.display === "block") {
-        box.style.display = "none";
-      } else {
-        box.textContent = current.hint;
-        box.style.display = "block";
+      const hintBox = document.getElementById("hintBox");
+      const authBox = document.getElementById("expertAuthBox");
+
+      if (expertUnlockedForStage) {
+        hintBox.textContent = current.hint;
+        hintBox.style.display = hintBox.style.display === "block" ? "none" : "block";
+        return;
       }
+
+      authBox.style.display = authBox.style.display === "block" ? "none" : "block";
+    }
+
+    function unlockExpertCall() {
+      const current = STAGES.find((s) => s.id === state.currentStage);
+      const input = document.getElementById("expertCodeInput");
+      const authLog = document.getElementById("expertAuthLog");
+      const hintBox = document.getElementById("hintBox");
+      const entered = input.value.trim();
+
+      if (entered !== EXPERT_ACCESS_CODE) {
+        playTone("error");
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        authLog.className = "status-log mono status-error";
+        authLog.textContent = "[ДОСТУП ЗАКРЫТ]: Неверный код криминалиста.";
+        return;
+      }
+
+      playTone("success");
+      expertUnlockedForStage = true;
+      document.getElementById("expertAuthBox").style.display = "none";
+      hintBox.textContent = current.hint;
+      hintBox.style.display = "block";
     }
 
     function switchTab(tab) {
