@@ -34,7 +34,6 @@
       padding: 16px 14px 90px;
     }
 
-    /* Эффект CRT сканлайнов и плёночного шума */
     body::before {
       content: "";
       position: fixed;
@@ -50,7 +49,6 @@
       z-index: 50;
     }
 
-    /* Красная виньетка тревоги */
     .alarm-overlay {
       position: fixed;
       inset: 0;
@@ -92,7 +90,6 @@
       font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
     }
 
-    /* Шапка терминала */
     .header {
       border: 1px solid var(--panel-border);
       background: linear-gradient(180deg, #15181e 0%, #0d0f12 100%);
@@ -149,7 +146,6 @@
       opacity: 0.9;
     }
 
-    /* Прогресс бар */
     .progress-wrap {
       margin-top: 10px;
     }
@@ -177,7 +173,6 @@
       transition: width 0.4s ease;
     }
 
-    /* Вкладки */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -204,7 +199,6 @@
       background: rgba(201, 29, 29, 0.12);
     }
 
-    /* Карточка дела */
     .card {
       background: var(--panel);
       border: 1px solid var(--panel-border);
@@ -233,7 +227,7 @@
 
     .stage-desc {
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: #c5bfb3;
       margin-bottom: 14px;
     }
@@ -248,7 +242,6 @@
       line-height: 1.45;
     }
 
-    /* Поле ввода шифра */
     .input-group {
       display: flex;
       flex-direction: column;
@@ -332,7 +325,6 @@
       line-height: 1.45;
     }
 
-    /* Доска улик */
     .evidence-item {
       border: 1px solid #262a33;
       background: #0d0f13;
@@ -366,7 +358,6 @@
       color: #9ae6b4;
     }
 
-    /* Нижняя панель звука */
     .footer-bar {
       position: fixed;
       bottom: 0;
@@ -425,7 +416,6 @@
       <button class="tab-btn" id="tabBoard" onclick="switchTab('board')">🧵 Доска улик</button>
     </div>
 
-    <!-- ЭКРАН 1: АКТИВНЫЙ ЭТАП -->
     <div id="questView">
       <div class="card" id="stageCard">
         <div class="stage-tag mono" id="stageTag">ЭТАП 01 // ЛОКАЦИЯ</div>
@@ -450,7 +440,6 @@
       </div>
     </div>
 
-    <!-- ЭКРАН 2: ДОСКА УЛИК -->
     <div id="boardView" class="hidden">
       <div class="card">
         <div class="stage-title">Собранные вещдоки и бонусы</div>
@@ -474,71 +463,73 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor("#08090b");
     }
 
-    // Конфигурация 6 этапов расследования
+    const FINALE_LOVE_TEXT =
+      "Я безумно тебя люблю. За эти 20 лет ты стала главным событием и самым тёплым светом в этом мире — а для меня ты уже давно мой главный человек, ради которого хочется делать больше, мечтать смелее и беречь каждый наш день.<br><br>" +
+      "С днём рождения, любимая! И это ещё не всё: <strong>приглашаю тебя в ресторан MANA</strong> — за наш вечер, вкусные блюда и ещё один повод сказать тебе, как сильно я тебя люблю.";
+
     const STAGES = [
       {
         id: 1,
         tag: "УЛИКА №01 // ПРИХОЖАЯ",
         title: "Место проникновения",
-        desc: "25 декабря в 00:00 неизвестный под кодовым именем «Хранитель» пересёк порог квартиры и оставил первую метку.",
-        note: "ЗАДАЧА: Осмотри входную зону (обувницу, вешалку, зеркало у входа). Найди конверт или бирку с кодом.",
+        desc: "25 декабря неизвестный под кодовым именем «Хранитель» пересёк порог квартиры и оставил первую метку.",
+        note: "ЗАДАЧА: Осмотри входную зону (обувницу, вешалку, зеркало у входа). Найди метку с первым кодом.",
         code: "2512",
-        hint: "Криминалист: «Проверь место, где обычно оставляют ключи, обувь или верхнюю одежду при входе».",
-        prize: "Вещдок №1: Экипировка оперативника (первый бонус в прихожей)"
+        hint: "Криминалист: «Проверь место у входа, где оставляют ключи, обувь или верхнюю одежду».",
+        prize: "Протокол №1: Расследование запущено — первая зацепка найдена"
       },
       {
         id: 2,
         tag: "УЛИКА №02 // КУХНЯ",
         title: "Пищевой блок",
-        desc: "Преступник заметал следы и спрятал следующую зацепку там, где температура всегда ниже нуля или близка к нему.",
-        note: "ЗАДАЧА: Проведи обыск на кухне. Особое внимание — холодильнику и зоне хранения припасов.",
+        desc: "Следы ведут на кухню — туда, где держится холод и спрятаны припасы для затяжного дежурства.",
+        note: "ЗАДАЧА: Проведи обыск на кухне и проверь холодильник.",
         code: "ХОЛОД",
-        hint: "Криминалист: «Загляни внутрь холодильника — улика среди продуктов или на полке дверцы».",
-        prize: "Вещдок №2: Топливо для расследования (вкусняшки)"
+        hint: "Криминалист: «Загляни в холодильник — зацепка ждёт внутри».",
+        prize: "Вещдок №2: Вкусняшки для оперативника"
       },
       {
         id: 3,
         tag: "УЛИКА №03 // ТУАЛЕТ",
         title: "Слепая зона",
-        desc: "В духе «Фишера» злоумышленник выбрал самое неожиданное место в квартире, куда не заглядывают во время обычного осмотра.",
-        note: "ЗАДАЧА: Проверь санузел — за дверью, на полках или в скрытых точках.",
+        desc: "Неочевидная точка в духе нуар-триллеров: сюда заглядывают в последнюю очередь, но именно здесь оставлен след.",
+        note: "ЗАДАЧА: Проверь санузел — за дверью, на полках или в укромном месте.",
         code: "20",
-        hint: "Криминалист: «Осмотри пространство за дверью и все доступные полки/держатели».",
-        prize: "Вещдок №3: Секретный купон-иммунитет"
+        hint: "Криминалист: «Осмотри пространство за дверью и полочки».",
+        prize: "Вещдок №3: Рамка с подсветкой и купюрой с твоим портретом"
       },
       {
         id: 4,
         tag: "УЛИКА №04 // ВАННАЯ",
         title: "Смывание следов",
-        desc: "На месте обнаружены следы влаги. Истина проявляется там, где много воды, зеркал и пара.",
-        note: "ЗАДАЧА: Осмотри ванную комнату, зеркало, полотенца и баночки для ухода.",
+        desc: "В воздухе ощущается тепло и пар. Пора снять напряжение после осмотра улик.",
+        note: "ЗАДАЧА: Осмотри ванную комнату — зеркало, полотенца и полки.",
         code: "ПАР",
-        hint: "Криминалист: «Обрати внимание на зеркало, полотенца или уходовые средства».",
-        prize: "Вещдок №4: Дезактивация стресса (уходовый подарок)"
+        hint: "Криминалист: «Обрати внимание на зеркало, полотенца или зону умывания».",
+        prize: "Вещдок №4: Сертификат на массаж"
       },
       {
         id: 5,
         tag: "УЛИКА №05 // ГАРДЕРОБ",
         title: "Поиск под прикрытием",
-        desc: "Подозреваемый пытался скрыться среди одежды. В одном из карманов или на полках осталась шифровка.",
-        note: "ЗАДАЧА: Обыщи гардероб, верхнюю одежду и сумки.",
+        desc: "Подозреваемый оставил шифровку среди вещей. Нужен тщательный обыск гардероба.",
+        note: "ЗАДАЧА: Обыщи гардероб — полки, вешалки и карманы.",
         code: "ТЕМНОТА",
-        hint: "Криминалист: «Проверь карманы курток/пальто и полки в гардеробной».",
-        prize: "Вещдок №5: Улика из гардероба (аксессуар/сюрприз)"
+        hint: "Криминалист: «Проверь полки и одежду в гардеробе».",
+        prize: "Вещдок №5: Новая сумочка"
       },
       {
         id: 6,
         tag: "УЛИКА №06 // ЗАЛ (ФИНАЛ)",
         title: "Штаб расследования",
-        desc: "Все красные нити сходятся в главной комнате. «Хранитель» ждёт финального хода, чтобы раскрыть свою личность.",
-        note: "ЗАДАЧА: Найди финальный шифр на доске расследования в зале и закрой дело №20.",
+        desc: "Все нити ведут в зал. Финальный шифр открывает развязку дела №20.",
+        note: "ЗАДАЧА: Найди финальный код в зале и закрой дело.",
         code: "ФИНАЛ20",
-        hint: "Криминалист: «Подойди к главной точке в зале — финальный код уже перед глазами».",
-        prize: "ГЛАВНЫЙ АРТЕФАКТ: Подарок к 20-летию в зале!"
+        hint: "Криминалист: «Финальная улика уже ждёт тебя в зале».",
+        prize: "Финальный артефакт: Признание в любви и приглашение в ресторан MANA"
       }
     ];
 
-    // Состояние прогресса в localStorage
     let state = JSON.parse(localStorage.getItem("archive_20_state") || "null") || {
       currentStage: 1,
       unlocked: [],
@@ -552,7 +543,6 @@
       localStorage.setItem("archive_20_state", JSON.stringify(state));
     }
 
-    // Генератор тревожных звуков через Web Audio API (работает без внешних mp3!)
     function playTone(type) {
       if (!soundEnabled) return;
       try {
@@ -623,17 +613,16 @@
       document.getElementById("progressText").textContent = `${unlockedCount} / ${STAGES.length}`;
       document.getElementById("progressFill").style.width = `${(unlockedCount / STAGES.length) * 100}%`;
 
-      const stageCard = document.getElementById("stageCard");
       const hintBox = document.getElementById("hintBox");
       hintBox.style.display = "none";
       document.getElementById("statusLog").textContent = "";
 
       if (state.finished) {
-        document.getElementById("stageTag").textContent = "ДЕЛО ЗАКРЫТО // 25.12.2026";
+        document.getElementById("stageTag").textContent = "ДЕЛО ЗАКРЫТО // С 20-ЛЕТИЕМ";
         document.getElementById("stageTitle").textContent = "АРХИВ: ОБЪЕКТ №20 РАСКРЫТ";
-        document.getElementById("stageDesc").innerHTML =
-          "Личность «Хранителя» установлена — это я. Все улики вели к одному: <strong>с днём рождения, с твоими 20 годами!</strong><br><br>Забирай главный подарок в зале и открывай вкладку «Доска улик», чтобы проверить все свои бонусы.";
-        document.getElementById("stageNote").textContent = "СТАТУС: ВСЕ 6 ВЕЩДОКОВ ПОДТВЕРЖДЕНЫ.";
+        document.getElementById("stageDesc").innerHTML = FINALE_LOVE_TEXT;
+        document.getElementById("stageNote").textContent =
+          "ФИНАЛЬНЫЙ ПРИГЛАСИТЕЛЬНЫЙ: РЕСТОРАН MANA • ВСЕ 6 ВЕЩДОКОВ ПОДТВЕРЖДЕНЫ.";
         document.getElementById("inputSection").innerHTML = `
           <button class="btn-primary" onclick="resetQuest()">Перезапустить архив</button>
         `;
@@ -646,7 +635,6 @@
         document.getElementById("codeInput").value = "";
       }
 
-      // Отрисовка доски улик
       const list = document.getElementById("evidenceList");
       list.innerHTML = STAGES.map((s) => {
         const isOpen = state.unlocked.includes(s.id);
@@ -687,26 +675,12 @@
         return;
       }
 
-      // Код верный! Запускаем тревогу/перехват и открываем этап
       triggerAlarmEffect(1900);
       log.className = "status-log mono status-ok";
       log.textContent = "[ПЕРЕХВАТ СИГНАЛА]: КОД ПРИНЯТ! ОТКРЫВАЮ ПРОТОКОЛ...";
 
       if (!state.unlocked.includes(current.id)) {
         state.unlocked.push(current.id);
-      }
-
-      // Отправляем событие в Telegram-бот (если запущено как Mini App через KeyboardButton)
-      if (tg) {
-        try {
-          tg.sendData(JSON.stringify({
-            event: "stage_unlocked",
-            stage_id: current.id,
-            stage_title: current.title,
-            prize: current.prize,
-            finished: current.id === STAGES.length
-          }));
-        } catch (e) {}
       }
 
       setTimeout(() => {
@@ -745,7 +719,6 @@
       location.reload();
     }
 
-    // Живые часы в стиле камеры наблюдения
     setInterval(() => {
       const now = new Date();
       document.getElementById("clockDisplay").textContent = now.toTimeString().split(" ")[0];

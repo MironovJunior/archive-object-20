@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 import os
+from typing import Optional
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import (
@@ -34,7 +35,7 @@ def terminal_keyboard() -> ReplyKeyboardMarkup:
     )
 
 
-async def send_if_exists(chat_id: int, file_path: str, kind: str, caption: str | None = None):
+async def send_if_exists(chat_id: int, file_path: str, kind: str, caption: Optional[str] = None):
     if not os.path.exists(file_path):
         return
     media = FSInputFile(file_path)
