@@ -1,9 +1,8 @@
 import asyncio
-import json
 import logging
 import os
 from typing import Optional
-from aiogram import Bot, Dispatcher, F
+from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandStart
 from aiogram.types import (
     Message,
@@ -26,7 +25,7 @@ def terminal_keyboard() -> ReplyKeyboardMarkup:
         keyboard=[
             [
                 KeyboardButton(
-                    text="🕵️‍♀️ Открыть терминал «Архив: Объект №20»",
+                    text=f"🕵️‍♀️ Открыть терминал «{BOT_NAME}»",
                     web_app=WebAppInfo(url=WEBAPP_URL),
                 )
             ]
@@ -57,46 +56,12 @@ async def cmd_start(message: Message):
         f"*{BOT_NAME.upper()} // СПЕЦТЕРМИНАЛ*\n\n"
         "`25 декабря. В квартире зафиксировано проникновение.`\n"
         "`Похищен главный артефакт двадцатилетия.`\n\n"
-        "Нажми на кнопку ниже, чтобы открыть засекреченный интерфейс расследования, "
-        "вводить найденные коды и отслеживать вещдоки на доске улик."
+        "Весь ход расследования проходит внутри терминала. "
+        "Нажми на кнопку ниже, чтобы открыть интерфейс дела, вводить найденные коды "
+        "и отслеживать вещдоки на доске улик."
     )
     await message.answer(text, parse_mode="Markdown", reply_markup=terminal_keyboard())
     await send_if_exists(message.chat.id, "media/intro_noise.mp3", "audio", caption="📼 Плёнка №00: Перехват")
-
-
-@dp.message(F.web_app_data)
-async def handle_webapp_data(message: Message):
-    """Принимает данные из Mini App при открытии улик (если запущено через ReplyKeyboard)."""
-    try:
-        payload = json.loads(message.web_app_data.data)
-    except Exception:
-        return
-
-    stage_id = payload.get("stage_id")
-    prize = payload.get("prize", "")
-    finished = payload.get("finished", False)
-
-    await message.answer(
-        f"✅ *УЛИКА №0{stage_id} ПОДТВЕРЖДЕНА В АРХИВЕ*\n{prize}",
-        parse_mode="Markdown",
-    )
-
-    # Отправляем атмосферные аудио/видео в чат в нужные моменты
-    media_triggers = {
-        1: ("media/step1_voice.ogg", "voice", "🎙 Голосовая заметка следователя"),
-        3: ("media/glitch_alert.mp4", "video", "⚠️ Перехваченная запись с камеры"),
-        6: ("media/finale_video.mp4", "video", "🎬 Архив: Объект №20 раскрыт. С 20-летием!"),
-    }
-    if stage_id in media_triggers:
-        path, kind, caption = media_triggers[stage_id]
-        await send_if_exists(message.chat.id, path, kind, caption=caption)
-
-    if finished:
-        await message.answer(
-            "🎉 *ДЕЛО ЗАКРЫТО! С 20-ЛЕТИЕМ!*\n"
-            "Иди в зал за главным подарком.",
-            parse_mode="Markdown",
-        )
 
 
 async def main():
