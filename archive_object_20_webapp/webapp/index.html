@@ -15,6 +15,7 @@
       --red: #c91d1d;
       --red-glow: rgba(201, 29, 29, 0.45);
       --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.45);
       --gold: #f5c451;
       --gold-soft: rgba(245, 196, 81, 0.18);
       --gold-glow: rgba(245, 196, 81, 0.42);
@@ -75,23 +76,27 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      box-shadow: inset 0 0 90px rgba(201, 29, 29, 0);
-      transition: box-shadow 0.25s ease;
+      box-shadow: inset 0 0 90px rgba(34, 197, 94, 0);
+      transition: box-shadow 0.25s ease, background 0.25s ease;
       z-index: 60;
     }
 
-    body.alarm-active .alarm-overlay {
-      animation: alarmPulse 0.45s infinite alternate;
+    body.success-active .alarm-overlay {
+      animation: successPulse 0.6s ease-out forwards;
     }
 
-    @keyframes alarmPulse {
-      from {
-        box-shadow: inset 0 0 40px rgba(201, 29, 29, 0.25);
-        background: rgba(201, 29, 29, 0.03);
+    @keyframes successPulse {
+      0% {
+        box-shadow: inset 0 0 130px rgba(34, 197, 94, 0.85);
+        background: rgba(34, 197, 94, 0.16);
       }
-      to {
-        box-shadow: inset 0 0 130px rgba(201, 29, 29, 0.85);
-        background: rgba(201, 29, 29, 0.14);
+      60% {
+        box-shadow: inset 0 0 85px rgba(34, 197, 94, 0.45);
+        background: rgba(34, 197, 94, 0.08);
+      }
+      100% {
+        box-shadow: inset 0 0 0px rgba(34, 197, 94, 0);
+        background: rgba(34, 197, 94, 0);
       }
     }
 
@@ -325,7 +330,7 @@
 
     .stage-desc {
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: #c5bfb3;
       margin-bottom: 14px;
     }
@@ -343,6 +348,15 @@
       color: #a9a397;
       margin-bottom: 16px;
       line-height: 1.45;
+    }
+
+    .qr-badge {
+      display: block;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #2d323c;
+      color: #d7c38a;
+      font-size: 11px;
     }
 
     .mana-ticket {
@@ -439,11 +453,17 @@
       border-radius: 5px;
       outline: none;
       text-align: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .code-input:focus {
       border-color: var(--red);
       box-shadow: 0 0 12px var(--red-glow);
+    }
+
+    .code-input.valid-glow {
+      border-color: var(--green);
+      box-shadow: 0 0 16px var(--green-glow);
     }
 
     .btn-primary {
@@ -660,7 +680,20 @@
     </div>
 
     <div id="questView">
-      <div class="card" id="stageCard">
+      <div class="card" id="introCard">
+        <div class="stage-tag mono">ВВОДНЫЙ ИНСТРУКТАЖ // 25.12.2026</div>
+        <div class="stage-title">Дело №20: Ночь, когда всё меняется</div>
+        <div class="stage-desc">
+          В закрытый архив поступило дело под кодовым названием <strong>«Объект №20»</strong>. По легенде, в эту ночь привычные углы дома скрывают старые записи, чужие тени и перехваченные видеопослания от тех, кто знает тебя ближе всего.<br><br>
+          На каждой точке тебя ждёт улика, небольшой подарок и <strong>QR-код</strong> с видеопоздравлением от друзей. В каждом видео вскользь произнесён пароль этапа — услышь его, введи в поле проверки и дойди до финала.
+        </div>
+        <div class="dossier-note mono">
+          СОВЕТ ОПЕРАТИВНИКУ: Включи звук внизу экрана для полного погружения. Если зайдёшь в тупик — доступен защищённый канал криминалиста.
+        </div>
+        <button class="btn-primary" onclick="startQuestFromIntro()">Начать расследование</button>
+      </div>
+
+      <div class="card hidden" id="stageCard">
         <div class="stage-tag mono" id="stageTag">ЭТАП 01 // ПРОТОКОЛ</div>
         <div class="stage-title" id="stageTitle">Загрузка материалов дела...</div>
         <div class="stage-desc" id="stageDesc"></div>
@@ -677,6 +710,7 @@
           />
           <button class="btn-primary" onclick="verifyCode()">Сверить по базе СК</button>
           <button class="btn-secondary" id="expertBtn" onclick="handleExpertButton()">🎧 Запросить звонок криминалиста</button>
+          <button class="btn-secondary" id="reopenIntroBtn" onclick="openIntro()">📜 Прочитать предысторию заново</button>
         </div>
 
         <div id="expertAuthBox" class="expert-auth-box">
@@ -731,19 +765,22 @@
     }
 
     const FINALE_LOVE_TEXT =
-      "Я безумно тебя люблю. За эти 20 лет ты стала главным событием и самым тёплым светом в этом мире — а для меня ты уже давно мой главный человек, ради которого хочется делать больше, мечтать смелее и беречь каждый наш день.<br><br>" +
-      "Пусть этот год принесёт тебе столько же счастья, тепла и ярких эмоций, сколько ты каждый день даришь мне. С днём рождения, моя любимая!";
+      "Вся эта детективная история — только предлог сказать тебе то, что я правда чувствую.<br><br>" +
+      "Мне очень повезло быть рядом с тобой. За твоей силой, умом и красотой всегда стоит настоящее большое сердце — ты умеешь поддержать, рассмешить и сделать обычный день таким, о котором потом тепло вспоминаешь.<br><br>" +
+      "В твои 20 лет я хочу, чтобы у тебя было поменьше лишних тревог и побольше моментов, когда ты просто счастлива и спокойна. Я очень тебя люблю и правда хочу идти дальше рука об руку.<br><br>" +
+      "С днём рождения, родная. А этот вечер — только для нас двоих.";
 
     const STAGES = [
       {
         id: 1,
         tag: "УЛИКА №01 // ШИФР-АЛЬФА",
         title: "Смена без свидетелей",
-        desc: "Ночь 25.12 началась не со стука в дверь, а с тихого шороха ткани. Кто-то оставил первую метку в спецодежде для рабочих смен — там, где хранят следы чужих выходов.",
-        note: "ЗАДАЧА: Вычисли по описанию, где хранят рабочую смену, отыщи первую улику и введи шифр.",
+        desc: "Ночь 25.12 началась не со стука в дверь, а с тихого шороха ткани. Кто-то оставил первую метку и перехваченную видеозапись в спецодежде для рабочих смен — там, где хранят следы чужих выходов.",
+        note: "ЗАДАЧА: Вычисли, где хранят рабочую смену, отыщи первую улику и введи шифр.",
+        qrNote: "📼 QR-ПЕРЕХВАТ №01: Рядом с уликой закреплён QR-код. В видеопожелании друг вскользь произнесёт пароль этапа.",
         code: "2512",
-        hint: "Криминалист: «Ищи среди верхней одежды для рабочих смен — проверь внутри рабочей куртки».",
-        prize: "Протокол №1: Расследование запущено — первая зацепка найдена"
+        hint: "Криминалист: «Ищи среди верхней одежды для рабочих смен — проверь внутри рабочей куртки, а в видео поймай пароль из цифр».",
+        prize: "Вещдок №1: Сертификат на массаж + видеопослание №1"
       },
       {
         id: 2,
@@ -751,53 +788,59 @@
         title: "Запах железа и ночного голода",
         desc: "В хоррорах зло всегда прячется там, где пахнет ночным дежурством, остывшей едой и тихим гулом в темноте. Пространство там давит, будто за спиной кто-то замер в ожидании.",
         note: "ЗАДАЧА: Догадайся по атмосфере, о каком помещении речь, и проверь самые скрытые его участки.",
+        qrNote: "📼 QR-ПЕРЕХВАТ №02: На месте найдена QR-метка. Внимательно слушай видеопожелание — друг вскользь произнесёт слово-пароль.",
         code: "ХОЛОД",
-        hint: "Криминалист: «Речь о зоне ночных припасов — загляни за холодильник».",
-        prize: "Вещдок №2: Вкусняшки для оперативника"
+        hint: "Криминалист: «Речь о зоне ночных припасов — загляни за холодильник, а в видео обрати внимание на слово про холод».",
+        prize: "Вещдок №2: Вкусняшки для оперативника + видеопослание №2"
       },
       {
         id: 3,
         tag: "УЛИКА №03 // ШИФР-ГАММА",
-        title: "Тень смотрит в ответ",
-        desc: "В самом просторном помещении свет от экрана и уличных фонарей режет тени на куски. Кажется, будто там кто-то уже сидел и ждал, пока ты подойдёшь ближе — а вместе с тенью спрятан чей-то взгляд.",
-        note: "ЗАДАЧА: Вычисли комнату по описанию и обыщи то, в чём обычно проваливаешься, когда падаешь без сил.",
+        title: "Тень за чёрным стеклом",
+        desc: "В самом просторном помещении по ночам стоит чёрное зеркало, в котором отражается комната, когда экран погашен. Кто-то спрятал за его спиной чей-то взгляд и новую видеоплёнку.",
+        note: "ЗАДАЧА: Вычисли комнату по описанию и обыщи пространство за чёрным экраном, который обычно смотрят издалека.",
+        qrNote: "📼 QR-ПЕРЕХВАТ №03: Отсканируй QR-код рядом с находкой — в поздравлении от друзей прозвучит пароль этапа.",
         code: "20",
-        hint: "Криминалист: «Это главная комната отдыха — проверь внутри дивана».",
-        prize: "Вещдок №3: Рамка с подсветкой и купюрой с твоим портретом"
+        hint: "Криминалист: «Это главная комната отдыха — проверь за телевизором, а в видео улови числовой пароль».",
+        prize: "Вещдок №3: Рамка с подсветкой и купюрой с твоим портретом + видеопослание №3"
       },
       {
         id: 4,
         tag: "УЛИКА №04 // ШИФР-ДЕЛЬТА",
         title: "Кровь на кафеле или просто вода?",
-        desc: "Закрытая дверь, влажный воздух и отражение, которому нельзя доверять до конца. В этом помещении каждый шорох кажется чужим, но спасение притаилось внизу, в сырой тени.",
-        note: "ЗАДАЧА: Определи помещение по следам влаги и проверь пространство внизу, куда не падает прямой свет.",
+        desc: "Закрытая дверь, влажный воздух и отражение, которому нельзя доверять до конца. В этом помещении каждый шорох кажется чужим, но главная находка притаилась в самом низу, под глубокой белой чашей.",
+        note: "ЗАДАЧА: Определи помещение по следам влаги и проверь узкое пространство у самого пола под тем, где набирают воду.",
+        qrNote: "📼 QR-ПЕРЕХВАТ №04: Рядом с тайником есть QR-метка — поймай в видеопожелании слово, которое станет паролем.",
         code: "ПАР",
-        hint: "Криминалист: «В помещении с водой и зеркалом опустись ниже — проверь под раковиной».",
-        prize: "Вещдок №4: Сертификат на массаж"
+        hint: "Криминалист: «В помещении с водой и кафелем опустись к самому полу — проверь под ванной, а в видео услышь слово про пар».",
+        prize: "Вещдок №4: Новая сумочка + видеопослание №4"
       },
       {
         id: 5,
         tag: "УЛИКА №05 // ШИФР-ОМЕГА",
         title: "Шаг в пустоту за стеклом",
-        desc: "По ту сторону стекла — холодный воздух, пустота и ночной город, который наблюдает за каждым движением. Выйти туда — значит оказаться на краю, где никто не услышит крик.",
+        desc: "По ту сторону стекла — холодный воздух, пустота и ночной город, который наблюдает за каждым движением. Выйти туда — значит оказаться на краю, где ветер хранит следующую плёнку.",
         note: "ЗАДАЧА: Вычисли пограничное пространство за стеклом и обыщи его от края до края.",
+        qrNote: "📼 QR-ПЕРЕХВАТ №05: Найди QR-код на точке и вслушайся в пожелание — там вскользь прозвучит пароль.",
         code: "ТЕМНОТА",
-        hint: "Криминалист: «Выйди за пределы тёплых стен за стекло — проверь на балконе».",
-        prize: "Вещдок №5: Новая сумочка"
+        hint: "Криминалист: «Выйди за пределы тёплых стен за стекло — проверь на балконе, а в видео обрати внимание на слово про темноту».",
+        prize: "Вещдок №5: Перехваченная видеозапись друзей №5 и ключ к развязке"
       },
       {
         id: 6,
         tag: "УЛИКА №06 // ФИНАЛЬНЫЙ ШИФР",
         title: "Тишина в замкнутом контуре",
         desc: "В самых жёстких детективах развязка ждёт в самом тесном и неловком месте — там, где некуда отступить, а цифры на приборах отсчитывают время до финала.",
-        note: "ЗАДАЧА: Догадайся, где ведут учёт показателей в тесной изоляции, найди последнюю записку и закрой дело.",
+        note: "ЗАДАЧА: Догадайся, где ведут учёт показателей в тесной изоляции, найди последнюю записку с QR-кодом и закрой дело.",
+        qrNote: "📼 QR-ПЕРЕХВАТ №06: Финальное видеопожелание по QR-коду содержит финальный пароль.",
         code: "ФИНАЛ20",
-        hint: "Криминалист: «В самом тесном санузле проверь место, где стоят счётчики — там финальная записка».",
-        prize: "Финальный артефакт: Признание в любви и приглашение в ресторан MANA"
+        hint: "Криминалист: «В самом тесном санузле проверь место, где стоят счётчики — там финальная записка, а в видео прозвучит финальный код».",
+        prize: "Финальный артефакт: Искреннее признание и подарочный сертификат в ресторан MANA"
       }
     ];
 
     let state = JSON.parse(localStorage.getItem("archive_20_state") || "null") || {
+      introSeen: false,
       currentStage: 1,
       unlocked: [],
       finished: false
@@ -970,34 +1013,36 @@
           return;
         }
 
+        if (type === "success") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+            gain.gain.linearRampToValueAtTime(0.15, now + idx * 0.09 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.09 + 0.42);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.45);
+          });
+          return;
+        }
+
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
         gain.connect(audioCtx.destination);
 
-        if (type === "alarm") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(140, now);
-          osc.frequency.linearRampToValueAtTime(95, now + 0.35);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-          osc.start(now);
-          osc.stop(now + 0.4);
-        } else if (type === "error") {
+        if (type === "error") {
           osc.type = "square";
           osc.frequency.setValueAtTime(110, now);
           gain.gain.setValueAtTime(0.14, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
           osc.start(now);
           osc.stop(now + 0.25);
-        } else if (type === "success") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.setValueAtTime(480, now + 0.12);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.start(now);
-          osc.stop(now + 0.35);
         }
       } catch (e) {}
     }
@@ -1016,23 +1061,37 @@
       }
     }
 
-    function triggerAlarmEffect(durationMs = 1800) {
-      document.body.classList.add("alarm-active");
-      const container = document.getElementById("appContainer");
-      container.classList.add("glitch");
-      playTone("alarm");
+    function triggerSuccessEffect(durationMs = 950) {
+      document.body.classList.remove("success-active");
+      void document.body.offsetWidth;
+      document.body.classList.add("success-active");
+
+      const codeInput = document.getElementById("codeInput");
+      if (codeInput) codeInput.classList.add("valid-glow");
+
+      playTone("success");
 
       if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.notificationOccurred("warning");
+        tg.HapticFeedback.notificationOccurred("success");
       }
 
       setTimeout(() => {
-        container.classList.remove("glitch");
-      }, 750);
-
-      setTimeout(() => {
-        document.body.classList.remove("alarm-active");
+        document.body.classList.remove("success-active");
+        if (codeInput) codeInput.classList.remove("valid-glow");
       }, durationMs);
+    }
+
+    function startQuestFromIntro() {
+      state.introSeen = true;
+      saveState();
+      playTone("success");
+      render();
+    }
+
+    function openIntro() {
+      state.introSeen = false;
+      saveState();
+      render();
     }
 
     function render() {
@@ -1046,6 +1105,17 @@
       document.getElementById("expertAuthLog").textContent = "";
       document.getElementById("expertCodeInput").value = "";
       document.getElementById("statusLog").textContent = "";
+
+      const introCard = document.getElementById("introCard");
+      const stageCard = document.getElementById("stageCard");
+
+      if (!state.introSeen && !state.finished) {
+        introCard.classList.remove("hidden");
+        stageCard.classList.add("hidden");
+      } else {
+        introCard.classList.add("hidden");
+        stageCard.classList.remove("hidden");
+      }
 
       if (state.finished) {
         stopDarkAmbient();
@@ -1064,7 +1134,7 @@
         document.getElementById("footerStatus").style.color = "#fde047";
 
         document.getElementById("stageTag").textContent = "✨ ФИНАЛ РАССЛЕДОВАНИЯ // ОБЪЕКТ №20";
-        document.getElementById("stageTitle").textContent = "Ты раскрыла главное дело этой ночи!";
+        document.getElementById("stageTitle").textContent = "Ты прошла весь путь — а теперь по-настоящему";
         document.getElementById("stageDesc").innerHTML = FINALE_LOVE_TEXT;
 
         document.getElementById("finaleTicketSlot").innerHTML = `
@@ -1072,7 +1142,7 @@
             <div class="mana-badge mono">VIP INVITATION • 25.12</div>
             <div class="mana-name">РЕСТОРАН MANA</div>
             <div class="mana-sub">
-              Официальное приглашение на наш особенный праздничный вечер вдвоём 🥂✨
+              Подарочный сертификат и приглашение на наш особенный вечер вдвоём 🥂✨
             </div>
           </div>
         `;
@@ -1095,7 +1165,10 @@
         document.getElementById("stageTag").textContent = current.tag;
         document.getElementById("stageTitle").textContent = current.title;
         document.getElementById("stageDesc").textContent = current.desc;
-        document.getElementById("stageNote").textContent = current.note;
+        document.getElementById("stageNote").innerHTML = `
+          <div>${current.note}</div>
+          <span class="qr-badge">${current.qrNote}</span>
+        `;
         const codeInput = document.getElementById("codeInput");
         if (codeInput) codeInput.value = "";
       }
@@ -1110,7 +1183,7 @@
               <span>${isOpen ? "[ПОДТВЕРЖДЕНО]" : "[ЗАСЕКРЕЧЕНО]"}</span>
             </div>
             <div class="evidence-name">${isOpen ? s.title : "Неизвестная улика"}</div>
-            <div class="evidence-prize">${isOpen ? s.prize : "Найдите код на локации, чтобы открыть доступ."}</div>
+            <div class="evidence-prize">${isOpen ? s.prize : "Найдите улику и QR-код на локации, чтобы открыть доступ."}</div>
           </div>
         `;
       }).join("");
@@ -1125,7 +1198,7 @@
 
       if (!val) {
         log.className = "status-log mono status-error";
-        log.textContent = "[ОШИБКА]: Введите шифр с найденной улики.";
+        log.textContent = "[ОШИБКА]: Введите шифр с найденной улики или видео.";
         return;
       }
 
@@ -1140,13 +1213,14 @@
         return;
       }
 
+      triggerSuccessEffect(1050);
+
       if (current.id === STAGES.length) {
         log.className = "status-log mono status-ok";
         log.textContent = "[ДЕЛО ЗАКРЫТО]: ОТКРЫВАЮ ФИНАЛЬНЫЙ ПРОТОКОЛ...";
       } else {
-        triggerAlarmEffect(1900);
         log.className = "status-log mono status-ok";
-        log.textContent = "[ПЕРЕХВАТ СИГНАЛА]: КОД ПРИНЯТ! ОТКРЫВАЮ ПРОТОКОЛ...";
+        log.textContent = "[ДОСТУП ПОДТВЕРЖДЁН]: КОД ПРИНЯТ! ОТКРЫВАЮ СЛЕДУЮЩИЙ ПРОТОКОЛ...";
       }
 
       if (!state.unlocked.includes(current.id)) {
@@ -1161,7 +1235,7 @@
         }
         saveState();
         render();
-      }, 1300);
+      }, 1150);
     }
 
     function handleExpertButton() {
@@ -1210,9 +1284,9 @@
     }
 
     function confirmReset() {
-      if (confirm("Сбросить прогресс расследования и начать с 1-го этапа?")) {
+      if (confirm("Сбросить прогресс расследования и начать сначала?")) {
         stopDarkAmbient();
-        state = { currentStage: 1, unlocked: [], finished: false };
+        state = { introSeen: false, currentStage: 1, unlocked: [], finished: false };
         saveState();
         location.reload();
       }
