@@ -957,6 +957,28 @@
         audioCtx.resume();
       }
 
+      // Мягкая, спокойная детективно-уютная мелодия без резких басов
+      const softPadNotes = [220.0, 261.63, 293.66, 329.63, 261.63, 246.94];
+      const gentleChimeNotes = [440.0, 523.25, 659.25, 587.33, 523.25, 493.88];
+
+      const tick = () => {
+        if (!soundEnabled || state.finished) return;
+
+        if (bgAmbientStep % 2 === 0) {
+          const padFreq = softPadNotes[(bgAmbientStep / 2) % softPadNotes.length];
+          playAmbientNote(padFreq, 3.2, 0.025, "sine");
+        }
+
+        const chimeFreq = gentleChimeNotes[bgAmbientStep % gentleChimeNotes.length];
+        playAmbientNote(chimeFreq, 1.8, 0.016, "triangle");
+
+        bgAmbientStep++;
+      };
+
+      tick();
+      bgAmbientTimer = setInterval(tick, 1650);
+    }
+
       const bassNotes = [73.42, 73.42, 58.27, 65.41, 55.0, 55.0];
       const leadNotes = [293.66, 349.23, 440.0, 466.16, 415.3, 329.63, 293.66, 277.18];
 
