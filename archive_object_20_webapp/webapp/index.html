@@ -250,8 +250,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
       margin-bottom: 14px;
     }
 
@@ -259,10 +259,10 @@
       background: var(--panel);
       border: 1px solid var(--panel-border);
       color: var(--muted);
-      padding: 10px;
-      font-size: 12px;
+      padding: 10px 6px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       border-radius: 6px;
       cursor: pointer;
@@ -478,6 +478,7 @@
       border-radius: 5px;
       cursor: pointer;
       box-shadow: 0 4px 16px var(--red-glow);
+      width: 100%;
     }
 
     .btn-primary:active {
@@ -609,6 +610,67 @@
       color: #fde68a;
     }
 
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .photo-card {
+      background: #171513;
+      border: 1px solid #35302a;
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-card.locked {
+      opacity: 0.5;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0b0c0e;
+      border: 1px solid #292c34;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      margin-bottom: 8px;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .photo-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #d7c38a;
+      margin-bottom: 4px;
+    }
+
+    .photo-caption {
+      font-size: 13px;
+      color: #f3efe6;
+      line-height: 1.4;
+    }
+
     .footer-bar {
       position: fixed;
       bottom: 0;
@@ -676,7 +738,8 @@
 
     <div class="tabs">
       <button class="tab-btn active" id="tabQuest" onclick="switchTab('quest')">📁 Протокол</button>
-      <button class="tab-btn" id="tabBoard" onclick="switchTab('board')">🧵 Доска улик</button>
+      <button class="tab-btn" id="tabBoard" onclick="switchTab('board')">🧵 Улики</button>
+      <button class="tab-btn" id="tabPhotos" onclick="switchTab('photos')">📸 Фотоархив</button>
     </div>
 
     <div id="questView">
@@ -688,7 +751,7 @@
           На каждой точке тебя ждёт улика, небольшой подарок и <strong>QR-код</strong> с видеопоздравлением от друзей. В каждом видео вскользь произнесён пароль этапа — услышь его, введи в поле проверки и дойди до финала.
         </div>
         <div class="dossier-note mono">
-          СОВЕТ ОПЕРАТИВНИКУ: Включи звук внизу экрана для полного погружения. Если зайдёшь в тупик — доступен защищённый канал криминалиста.
+          СОВЕТ ОПЕРАТИВНИКУ: Включи звук внизу экрана для мягкого фонового сопровождения. Если зайдёшь в тупик — доступен защищённый канал криминалиста.
         </div>
         <button class="btn-primary" onclick="startQuestFromIntro()">Начать расследование</button>
       </div>
@@ -743,6 +806,16 @@
         <div id="evidenceList"></div>
       </div>
     </div>
+
+    <div id="photosView" class="hidden">
+      <div class="card">
+        <div class="stage-title">Фотоархив напарников</div>
+        <div class="stage-desc">
+          Снимки открываются по мере прохождения этапов — как тёплые зацепки из нашей общей истории.
+        </div>
+        <div id="photoList" class="photo-grid"></div>
+      </div>
+    </div>
   </div>
 
   <div class="footer-bar mono">
@@ -755,6 +828,35 @@
 
   <script>
     const EXPERT_ACCESS_CODE = "1503";
+
+    // Добавь сюда ваши совместные фото (например, "photos/1.jpg") и подписи.
+    // unlockAfterStage: 0 — видно сразу; 1..6 — открывается после прохождения соответствующего этапа.
+    const JOINT_PHOTOS = [
+      {
+        src: "photos/photo1.jpg",
+        tag: "КАДР №01 // НАЧАЛО ПУТИ",
+        caption: "Один из тех моментов, с которых всё стало по-настоящему важным.",
+        unlockAfterStage: 0
+      },
+      {
+        src: "photos/photo2.jpg",
+        tag: "КАДР №02 // ВНЕ ОЧЕРЕДНОГО ДЕЛА",
+        caption: "Когда даже обычный день превращается в любимый кадр.",
+        unlockAfterStage: 2
+      },
+      {
+        src: "photos/photo3.jpg",
+        tag: "КАДР №03 // СПЕЦВЫПУСК К 20-ЛЕТИЮ",
+        caption: "Наш главный вещдок — всегда быть рядом.",
+        unlockAfterStage: 4
+      },
+      {
+        src: "photos/photo4.jpg",
+        tag: "КАДР №04 // ФИНАЛЬНЫЙ АРХИВ",
+        caption: "Впереди ещё много глав, поездок и вечеров вдвоём.",
+        unlockAfterStage: 6
+      }
+    ];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -919,7 +1021,7 @@
       localStorage.setItem("archive_20_state", JSON.stringify(state));
     }
 
-    function playAmbientNote(freq, duration, volume = 0.045, type = "sine") {
+    function playAmbientNote(freq, duration, volume = 0.03, type = "sine") {
       if (!soundEnabled || !audioCtx || state.finished) return;
       try {
         const now = audioCtx.currentTime;
@@ -979,27 +1081,6 @@
       bgAmbientTimer = setInterval(tick, 1650);
     }
 
-      const bassNotes = [73.42, 73.42, 58.27, 65.41, 55.0, 55.0];
-      const leadNotes = [293.66, 349.23, 440.0, 466.16, 415.3, 329.63, 293.66, 277.18];
-
-      const tick = () => {
-        if (!soundEnabled || state.finished) return;
-
-        if (bgAmbientStep % 2 === 0) {
-          const bFreq = bassNotes[(bgAmbientStep / 2) % bassNotes.length];
-          playAmbientNote(bFreq, 2.7, 0.055, "sawtooth");
-        }
-
-        const lFreq = leadNotes[bgAmbientStep % leadNotes.length];
-        playAmbientNote(lFreq, 1.5, 0.03, "triangle");
-
-        bgAmbientStep++;
-      };
-
-      tick();
-      bgAmbientTimer = setInterval(tick, 1350);
-    }
-
     function stopDarkAmbient() {
       if (bgAmbientTimer) {
         clearInterval(bgAmbientTimer);
@@ -1025,7 +1106,7 @@
             const gain = audioCtx.createGain();
             osc.type = "triangle";
             osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-            gain.gain.setValueAtTime(0.16, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.14, now + idx * 0.14);
             gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.45);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
@@ -1043,7 +1124,7 @@
             osc.type = "sine";
             osc.frequency.setValueAtTime(freq, now + idx * 0.09);
             gain.gain.setValueAtTime(0.001, now + idx * 0.09);
-            gain.gain.linearRampToValueAtTime(0.15, now + idx * 0.09 + 0.03);
+            gain.gain.linearRampToValueAtTime(0.13, now + idx * 0.09 + 0.03);
             gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.09 + 0.42);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
@@ -1059,21 +1140,28 @@
         gain.connect(audioCtx.destination);
 
         if (type === "error") {
-          osc.type = "square";
-          osc.frequency.setValueAtTime(110, now);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(165, now);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
           osc.start(now);
-          osc.stop(now + 0.25);
+          osc.stop(now + 0.22);
         }
       } catch (e) {}
     }
 
-    function toggleSound() {
+    async function toggleSound() {
       soundEnabled = !soundEnabled;
       const btn = document.getElementById("soundBtn");
       btn.textContent = soundEnabled ? "🔊 ЗВУК: ВКЛ" : "🔇 ЗВУК: ВЫКЛ";
+
       if (soundEnabled) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
         playTone("success");
         if (!state.finished) {
           startDarkAmbient();
@@ -1114,6 +1202,47 @@
       state.introSeen = false;
       saveState();
       render();
+    }
+
+    function renderPhotos() {
+      const photoList = document.getElementById("photoList");
+      photoList.innerHTML = JOINT_PHOTOS.map((item) => {
+        const isUnlocked = state.finished || state.unlocked.length >= (item.unlockAfterStage || 0);
+        if (!isUnlocked) {
+          return `
+            <div class="photo-card locked">
+              <div class="photo-meta mono">
+                <span>${item.tag}</span>
+                <span>[ЭТАП ${item.unlockAfterStage}]</span>
+              </div>
+              <div class="photo-frame">
+                <div class="photo-placeholder mono">
+                  🔒 Фотография запечатана в архиве.<br>
+                  Пройди этап ${item.unlockAfterStage}, чтобы открыть кадр.
+                </div>
+              </div>
+              <div class="photo-caption">Секретный совместный кадр</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="photo-card">
+            <div class="photo-meta mono">
+              <span>${item.tag}</span>
+              <span>[ОТКРЫТО]</span>
+            </div>
+            <div class="photo-frame">
+              <img
+                src="${item.src}"
+                alt="${item.tag}"
+                onerror="this.outerHTML='<div class=&quot;photo-placeholder mono&quot;>📷 Добавь файл <strong>${item.src}</strong> в репозиторий, чтобы увидеть этот кадр</div>'"
+              />
+            </div>
+            <div class="photo-caption">${item.caption}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function render() {
@@ -1173,6 +1302,7 @@
         document.getElementById("inputSection").innerHTML = `
           <div class="finale-actions">
             <button class="btn-gold" onclick="launchConfettiBurst(160); playTone('fanfare');">✨ Запустить ещё салют</button>
+            <button class="btn-secondary" onclick="switchTab('photos')">📸 Открыть наш фотоархив</button>
           </div>
         `;
 
@@ -1209,6 +1339,8 @@
           </div>
         `;
       }).join("");
+
+      renderPhotos();
     }
 
     function verifyCode() {
@@ -1298,11 +1430,13 @@
     }
 
     function switchTab(tab) {
-      const isQuest = tab === "quest";
-      document.getElementById("questView").classList.toggle("hidden", !isQuest);
-      document.getElementById("boardView").classList.toggle("hidden", isQuest);
-      document.getElementById("tabQuest").classList.toggle("active", isQuest);
-      document.getElementById("tabBoard").classList.toggle("active", !isQuest);
+      document.getElementById("questView").classList.toggle("hidden", tab !== "quest");
+      document.getElementById("boardView").classList.toggle("hidden", tab !== "board");
+      document.getElementById("photosView").classList.toggle("hidden", tab !== "photos");
+
+      document.getElementById("tabQuest").classList.toggle("active", tab === "quest");
+      document.getElementById("tabBoard").classList.toggle("active", tab === "board");
+      document.getElementById("tabPhotos").classList.toggle("active", tab === "photos");
     }
 
     function confirmReset() {
